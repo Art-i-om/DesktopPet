@@ -61,10 +61,9 @@ int main() {
 
         shader.use();
 
-        shader.setVec3("viewPos", camera.Position);
         shader.setVec3("viewDirection", camera.Front);
         shader.setFloat("material.shininess", 32);
-        shader.setVec3("dirLight.direction", glm::vec3(-1.0f, -2.0f, -3.0f));
+        shader.setVec3("dirLight.direction", glm::vec3(-1.0f, -2.0f, -5.0f));
         shader.setVec3("dirLight.ambient", glm::vec3(0.3f));
         shader.setVec3("dirLight.diffuse", glm::vec3(0.7f, 0.7f, 0.7f));
         shader.setVec3("dirLight.specular", glm::vec3(0.2f));
@@ -81,6 +80,7 @@ int main() {
         shader.setMat4("view", view);
 
         auto model = glm::mat4(1.0f);
+        model = glm::scale(model, glm::vec3(0.3f));
         model = glm::translate(model, glm::vec3(0.0f, 0.0f, 0.0f));
         shader.setMat4("model", model);
         cube.Draw(shader);
