@@ -15,6 +15,7 @@ glm::vec3 screenToWorld(GLFWwindow* window, double mouseX, double mouseY);
 
 void moveToTargetPos();
 void rotateToTargetPos();
+bool lookingAtTarget();
 
 const unsigned int SCR_WIDTH = 1200;
 const unsigned int SCR_HEIGHT = 1000;
@@ -36,8 +37,9 @@ constexpr float tau = 2 * glm::pi<float>();
 
 float angle = 0.0f;
 const float petSpeed = 3.0f;
-const float petRotationSpeed = tau / 2;
+const float petRotationSpeed = tau * 2;
 
+auto cubeFront = glm::vec3(0.0f, 0.0f, 1.0f);
 auto cubePosition = glm::vec3(0.0f);
 
 auto targetPosition = cubePosition;
@@ -77,7 +79,12 @@ int main() {
 
         processInput(window);
 
-        moveToTargetPos();
+        if (!lookingAtTarget()) {
+            rotateToTargetPos();
+        }
+        else {
+            moveToTargetPos();
+        }
 
         glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -135,13 +142,6 @@ void processInput(GLFWwindow *window) {
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
         targetPosition.x += petSpeed * deltaTime;
     }
-
-    if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
-        angle += petRotationSpeed * deltaTime;
-    }
-    if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
-        angle -= petRotationSpeed * deltaTime;
-    }
 }
 
 void mouse_button_callback(GLFWwindow *window, int button, int action, int mods) {
@@ -158,8 +158,24 @@ void mouse_button_callback(GLFWwindow *window, int button, int action, int mods)
 void rotateToTargetPos() {
     glm::vec3 difference = targetPosition - cubePosition;
 
-    float distance = glm::length(difference);
+    if (glm::length(difference) < 0.0001f) return;
+
+    float targetAngle = std::atan2(difference.x, difference.z);
+
+    float angleDifference = std::remainder(
+        targetAngle - angle, tau
+    );
+
     float step = petRotationSpeed * deltaTime;
+
+    if (std::abs(angleDifference) <= step) {
+        angle = targetAngle;
+    }
+    else {
+        angle += glm::sign(angleDifference) * step;
+    }
+
+    cubeFront = glm::vec3(std::sin(angle), 0.0f, std::cos(angle));
 }
 
 void moveToTargetPos() {
@@ -175,6 +191,19 @@ void moveToTargetPos() {
         glm::vec3 direction = difference / distance;
         cubePosition += direction * step;
     }
+}
+
+bool lookingAtTarget() {
+    glm::vec3 difference = targetPosition - cubePosition;
+    difference.y = 0.0f;
+
+    if (glm::length(difference) < 0.0001f) return true;
+
+    glm::vec3 direction = glm::normalize(difference);
+
+    const float tolerance = glm::radians(1.0f);
+
+    return glm::dot(direction, cubeFront) > std::cos(tolerance);
 }
 
 glm::mat4 getProjection(GLFWwindow *window) {
