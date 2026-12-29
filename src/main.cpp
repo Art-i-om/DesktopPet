@@ -7,6 +7,10 @@
 #include <iostream>
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+void processInput(GLFWwindow* window);
+void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
+
+void moveToTargetPos();
 
 const unsigned int SCR_WIDTH = 1200;
 const unsigned int SCR_HEIGHT = 1000;
@@ -22,7 +26,12 @@ Camera camera(
     glm::vec3(0.0f, 1.0f, 0.0f),
     -135.0f,
     -35.264f
-    );
+);
+
+const float petSpeed = 5.0f;
+auto cubePosition = glm::vec3(0.0f);
+
+auto targetPosition = cubePosition;
 
 int main() {
     glfwInit();
@@ -39,6 +48,7 @@ int main() {
     }
     glfwMakeContextCurrent(window);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+    glfwSetMouseButtonCallback(window, mouse_button_callback);
 
     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress))) {
         std::cout << "Failed to initialize GLAD" << std::endl;
@@ -55,6 +65,10 @@ int main() {
         float currentFrame = static_cast<float>(glfwGetTime());
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
+
+        processInput(window);
+
+        moveToTargetPos();
 
         glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -81,7 +95,7 @@ int main() {
 
         auto model = glm::mat4(1.0f);
         model = glm::scale(model, glm::vec3(0.3f));
-        model = glm::translate(model, glm::vec3(0.0f, 0.0f, 0.0f));
+        model = glm::translate(model, cubePosition);
         shader.setMat4("model", model);
         cube.Draw(shader);
 
@@ -98,4 +112,39 @@ int main() {
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
     glViewport(0, 0, width, height);
+}
+
+void processInput(GLFWwindow *window) {
+    if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
+        glfwSetWindowShouldClose(window, true);
+    }
+
+    // if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+    //     cubePosition.z -= petSpeed * deltaTime;
+    // if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+    //     cubePosition.z += petSpeed * deltaTime;
+    // if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+    //     cubePosition.x -= petSpeed * deltaTime;
+    // if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+    //     cubePosition.x += petSpeed * deltaTime;
+}
+
+void mouse_button_callback(GLFWwindow *window, int button, int action, int mods) {
+    if (button == GLFW_MOUSE_BUTTON_LEFT) {
+        if (action == GLFW_PRESS) {
+            double xpos, zpos;
+            glfwGetCursorPos(window, &xpos, &zpos);
+
+            targetPosition = glm::vec3(static_cast<float>(xpos), 0.0f, static_cast<float>(zpos));
+        }
+    }
+}
+
+void moveToTargetPos() {
+    constexpr float epsilon = 10e-4;
+
+    while (glm::length(targetPosition - cubePosition) > epsilon) {
+        glm::vec3 direction = glm::normalize(targetPosition - cubePosition);
+        cubePosition += direction * petSpeed * deltaTime;
+    }
 }
