@@ -17,7 +17,12 @@ Color modelColor = Color::from_hex(0xC1D3C5);
 float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 
-Camera camera(glm::vec3(0.0f, 0.0f, 0.0f));
+Camera camera(
+    glm::vec3(0.0f, 0.0f, 0.0f),
+    glm::vec3(0.0f, 1.0f, 0.0f),
+    -135.0f,
+    -35.264f
+    );
 
 int main() {
     glfwInit();
@@ -56,6 +61,13 @@ int main() {
 
         shader.use();
 
+        shader.setVec3("viewPos", camera.Position);
+        shader.setFloat("material.shininess", 32);
+        shader.setVec3("dirLight.direction", glm::vec3(0.5f, 0.5f, 0.5f));
+        shader.setVec3("dirLight.ambient", glm::vec3(0.5f, 0.5f, 0.5f));
+        shader.setVec3("dirLight.diffuse", glm::vec3(0.7f, 0.7f, 0.7f));
+        shader.setVec3("dirLight.specular", glm::vec3(1.0f, 0.0f, 0.0f));
+
         float scale = 2.0f;
         float aspect = static_cast<float>(SCR_WIDTH) / static_cast<float>(SCR_HEIGHT);
         glm::mat4 projection = glm::ortho(
@@ -68,9 +80,7 @@ int main() {
         shader.setMat4("view", view);
 
         auto model = glm::mat4(1.0f);
-        model = glm::translate(model, glm::vec3(0.0f, 0.0f, -3.0f));
-        model = glm::rotate(model, glm::radians((float)glfwGetTime() * 20), glm::vec3(1.0f, 0.0f, 0.0f));
-        model = glm::rotate(model, glm::radians((float)glfwGetTime() * 20), glm::vec3(0.0f, 0.0f, 1.0f));
+        model = glm::translate(model, glm::vec3(0.0f, 0.0f, 0.0f));
         shader.setMat4("model", model);
         cube.Draw(shader);
 
