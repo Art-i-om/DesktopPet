@@ -56,17 +56,21 @@ int main() {
 
         shader.use();
 
-        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom),
-            static_cast<float>(SCR_WIDTH) / static_cast<float>(SCR_HEIGHT),
-            0.1f, 100.0f);
+        float scale = 2.0f;
+        float aspect = static_cast<float>(SCR_WIDTH) / static_cast<float>(SCR_HEIGHT);
+        glm::mat4 projection = glm::ortho(
+            -scale * aspect, scale * aspect,
+            -scale, scale,
+            0.1f, 100.0f
+        );
         glm::mat4 view = camera.GetViewMatrix();
         shader.setMat4("projection", projection);
         shader.setMat4("view", view);
 
         auto model = glm::mat4(1.0f);
         model = glm::translate(model, glm::vec3(0.0f, 0.0f, -3.0f));
-        model = glm::rotate(model, glm::radians((float)glfwGetTime() * 10), glm::vec3(1.0f, 0.0f, 0.0f));
-        model = glm::rotate(model, glm::radians((float)glfwGetTime() * 10), glm::vec3(0.0f, 0.0f, 1.0f));
+        model = glm::rotate(model, glm::radians((float)glfwGetTime() * 20), glm::vec3(1.0f, 0.0f, 0.0f));
+        model = glm::rotate(model, glm::radians((float)glfwGetTime() * 20), glm::vec3(0.0f, 0.0f, 1.0f));
         shader.setMat4("model", model);
         cube.Draw(shader);
 
