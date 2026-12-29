@@ -18,7 +18,7 @@ float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 
 Camera camera(
-    glm::vec3(0.0f, 0.0f, 0.0f),
+    glm::vec3(5.0f, 5.0f, 5.0f),
     glm::vec3(0.0f, 1.0f, 0.0f),
     -135.0f,
     -35.264f
@@ -62,11 +62,12 @@ int main() {
         shader.use();
 
         shader.setVec3("viewPos", camera.Position);
+        shader.setVec3("viewDirection", camera.Front);
         shader.setFloat("material.shininess", 32);
-        shader.setVec3("dirLight.direction", glm::vec3(0.5f, 0.5f, 0.5f));
-        shader.setVec3("dirLight.ambient", glm::vec3(0.5f, 0.5f, 0.5f));
+        shader.setVec3("dirLight.direction", glm::vec3(-1.0f, -2.0f, -3.0f));
+        shader.setVec3("dirLight.ambient", glm::vec3(0.3f));
         shader.setVec3("dirLight.diffuse", glm::vec3(0.7f, 0.7f, 0.7f));
-        shader.setVec3("dirLight.specular", glm::vec3(1.0f, 0.0f, 0.0f));
+        shader.setVec3("dirLight.specular", glm::vec3(0.2f));
 
         float scale = 2.0f;
         float aspect = static_cast<float>(SCR_WIDTH) / static_cast<float>(SCR_HEIGHT);
