@@ -10,7 +10,11 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow* window);
 void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
 
+glm::mat4 getProjection(GLFWwindow* window);
+glm::vec3 screenToWorld(GLFWwindow* window, double mouseX, double mouseY);
+
 void moveToTargetPos();
+void rotateToTargetPos();
 
 const unsigned int SCR_WIDTH = 1200;
 const unsigned int SCR_HEIGHT = 1000;
@@ -28,7 +32,12 @@ Camera camera(
     -35.264f
 );
 
-const float petSpeed = 5.0f;
+constexpr float tau = 2 * glm::pi<float>();
+
+float angle = 0.0f;
+const float petSpeed = 3.0f;
+const float petRotationSpeed = tau / 2;
+
 auto cubePosition = glm::vec3(0.0f);
 
 auto targetPosition = cubePosition;
@@ -82,20 +91,15 @@ int main() {
         shader.setVec3("dirLight.diffuse", glm::vec3(0.7f, 0.7f, 0.7f));
         shader.setVec3("dirLight.specular", glm::vec3(0.2f));
 
-        float scale = 2.0f;
-        float aspect = static_cast<float>(SCR_WIDTH) / static_cast<float>(SCR_HEIGHT);
-        glm::mat4 projection = glm::ortho(
-            -scale * aspect, scale * aspect,
-            -scale, scale,
-            0.1f, 100.0f
-        );
+        glm::mat4 projection = getProjection(window);
         glm::mat4 view = camera.GetViewMatrix();
         shader.setMat4("projection", projection);
         shader.setMat4("view", view);
 
         auto model = glm::mat4(1.0f);
-        model = glm::scale(model, glm::vec3(0.3f));
         model = glm::translate(model, cubePosition);
+        model = glm::rotate(model, angle, glm::vec3(0.0f, 1.0f, 0.0f));
+        model = glm::scale(model, glm::vec3(0.3f));
         shader.setMat4("model", model);
         cube.Draw(shader);
 
@@ -119,32 +123,97 @@ void processInput(GLFWwindow *window) {
         glfwSetWindowShouldClose(window, true);
     }
 
-    // if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-    //     cubePosition.z -= petSpeed * deltaTime;
-    // if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-    //     cubePosition.z += petSpeed * deltaTime;
-    // if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-    //     cubePosition.x -= petSpeed * deltaTime;
-    // if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-    //     cubePosition.x += petSpeed * deltaTime;
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
+        targetPosition.z -= petSpeed * deltaTime;
+    }
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
+        targetPosition.z += petSpeed * deltaTime;
+    }
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
+        targetPosition.x -= petSpeed * deltaTime;
+    }
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
+        targetPosition.x += petSpeed * deltaTime;
+    }
+
+    if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
+        angle += petRotationSpeed * deltaTime;
+    }
+    if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
+        angle -= petRotationSpeed * deltaTime;
+    }
 }
 
 void mouse_button_callback(GLFWwindow *window, int button, int action, int mods) {
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
         if (action == GLFW_PRESS) {
-            double xpos, zpos;
-            glfwGetCursorPos(window, &xpos, &zpos);
+            double xpos, ypos;
+            glfwGetCursorPos(window, &xpos, &ypos);
 
-            targetPosition = glm::vec3(static_cast<float>(xpos), 0.0f, static_cast<float>(zpos));
+            targetPosition = screenToWorld(window, xpos, ypos);
         }
     }
 }
 
-void moveToTargetPos() {
-    constexpr float epsilon = 10e-4;
+void rotateToTargetPos() {
+    glm::vec3 difference = targetPosition - cubePosition;
 
-    while (glm::length(targetPosition - cubePosition) > epsilon) {
-        glm::vec3 direction = glm::normalize(targetPosition - cubePosition);
-        cubePosition += direction * petSpeed * deltaTime;
+    float distance = glm::length(difference);
+    float step = petRotationSpeed * deltaTime;
+}
+
+void moveToTargetPos() {
+    glm::vec3 difference = targetPosition - cubePosition;
+
+    float distance = glm::length(difference);
+    float step = petSpeed * deltaTime;
+
+    if (distance <= step) {
+        cubePosition = targetPosition;
     }
+    else {
+        glm::vec3 direction = difference / distance;
+        cubePosition += direction * step;
+    }
+}
+
+glm::mat4 getProjection(GLFWwindow *window) {
+    int width, height;
+    glfwGetFramebufferSize(window, &width, &height);
+
+    float scale = 2.0f;
+    float aspect = static_cast<float>(width) / height;
+
+    return glm::ortho(
+        -scale * aspect, scale * aspect,
+        -scale, scale,
+        0.1f, 100.0f
+    );
+}
+
+glm::vec3 screenToWorld(GLFWwindow *window, double mouseX, double mouseY) {
+    int width, height;
+    glfwGetWindowSize(window, &width, &height);
+
+    int fbWidth, fbHeight;
+    glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
+
+    float x = static_cast<float>(mouseX) * fbWidth / width;
+    float y = static_cast<float>(height - mouseY) * fbHeight / height;
+
+    glm::vec4 viewport(0, 0, fbWidth, fbHeight);
+
+    glm::mat4 view = camera.GetViewMatrix();
+    glm::mat4 projection = getProjection(window);
+
+    glm::vec3 nearPoint = glm::unProject(
+        glm::vec3(x, y, 0.0f),
+        view, projection, viewport
+    );
+
+    glm::vec3 direction = camera.Front;
+
+    float t = -nearPoint.y / direction.y;
+
+    return nearPoint + direction * t;
 }
