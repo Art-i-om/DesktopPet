@@ -12,6 +12,21 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glkit)
 
-add_executable(DesktopPet src/main.cpp)
+add_executable(DesktopPet
+        src/main.cpp
+        src/core/Application.cpp
+        src/pet/Pet.cpp
+        src/pet/Pet.h
+        src/graphics/Renderer.cpp
+        src/graphics/Renderer.h
+        src/input/Input.cpp
+        src/input/Input.h
+        src/math/Raycast.cpp
+        src/math/Raycast.h
+        src/core/Window.cpp
+        src/core/Window.h
+
+)
 
 target_link_libraries(DesktopPet PRIVATE glkit)
+target_compile_definitions(DesktopPet PRIVATE GLFW_INCLUDE_NONE)
