@@ -2,7 +2,7 @@
 
 namespace Config {
     namespace Constants {
-        inline constexpr float TAU = 2 * glm::pi<float>();
+        inline constexpr float TAU = 6.28318530718f; // 2 * pi
     }
 
     namespace Behaviour {
@@ -11,11 +11,21 @@ namespace Config {
 
     namespace Movement {
         inline constexpr float SPEED = 3.f;
-        inline constexpr float ROTATION_SPEED = 2 * Constants::TAU;
-        inline constexpr float TARGET_TOLERANCE = 0.0174532925f;
+        inline constexpr float ROTATION_SPEED = 12.5663706144f; // 4 * pi
+        inline constexpr float ROTATION_TOLERANCE = 0.0174532925f; // 1 degree in radians
     }
 
     namespace Rendering {
         inline constexpr float PET_SCALE = 0.3f;
+    }
+
+    namespace Debug {
+#ifdef NDEBUG
+    inline constexpr bool ENABLED = false;
+#else
+    inline constexpr bool ENABLED = true;
+#endif
+
+        inline constexpr bool LOG_STATE_TRANSITIONS = ENABLED && true;
     }
 }

@@ -11,7 +11,7 @@ public:
 private:
     glm::vec3 pickRandomTargetPosition();
 
-    void changeState(Pet& pet, PetState s);
+    void changeState(Pet& pet, PetState s, const char* reason);
 
     inline static std::mt19937 gen{std::random_device{}()};
 

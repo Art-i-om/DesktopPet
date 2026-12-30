@@ -17,21 +17,21 @@ void BehaviourSystem::update(Pet &pet, float deltaTime) {
             }
 
             if (!pet.atTarget()) {
-                changeState(pet, WALKING);
+                changeState(pet, WALKING, "target position changed");
             }
             break;
 
         // WALKING -> IDLE if pet is at target
         case WALKING:
             if (pet.atTarget()) {
-                changeState(pet, IDLE);
+                changeState(pet, IDLE, "reached target");
             }
             break;
 
         // SLEEP -> IDLE after 5 seconds
         case SLEEPING:
             if (stateTimer >= 5.0f) {
-                changeState(pet, IDLE);
+                changeState(pet, IDLE, "sleeping timer expired");
             }
             break;
 
@@ -54,7 +54,7 @@ glm::vec3 BehaviourSystem::pickRandomTargetPosition() {
     return randomPositions[idx];
 }
 
-void BehaviourSystem::changeState(Pet &pet, PetState s) {
-    pet.setState(s);
+void BehaviourSystem::changeState(Pet &pet, PetState s, const char* reason) {
+    pet.setState(s, reason);
     stateTimer = 0.0f;
 }

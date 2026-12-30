@@ -21,7 +21,7 @@ bool Pet::lookingAtTarget() {
 
     glm::vec3 direction = glm::normalize(difference);
 
-    return glm::dot(direction, front) > std::cos(Config::Movement::TARGET_TOLERANCE);
+    return glm::dot(direction, front) > std::cos(Config::Movement::ROTATION_TOLERANCE);
 }
 
 void Pet::moveToTargetPos(float deltaTime) {
@@ -66,10 +66,17 @@ void Pet::setTargetPosition(glm::vec3 pos) {
     targetPosition = pos;
 }
 
-void Pet::setState(PetState newState) {
-    this->state = newState;
+void Pet::setState(PetState newState, const char* reason) {
+    if (state == newState) return;
 
-    std::cout << "Setting state to " << newState << '\n';
+    if constexpr (Config::Debug::LOG_STATE_TRANSITIONS) {
+        std::cout << "[Pet] "
+        << state << " -> "
+        << newState
+        << " | " << reason << '\n';
+    }
+
+    state = newState;
 }
 
 float Pet::getAngleRadians() const {

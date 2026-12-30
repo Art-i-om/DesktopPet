@@ -13,7 +13,7 @@ public:
     Pet() = default;
 
     void setTargetPosition(glm::vec3 pos);
-    void setState(PetState newState);
+    void setState(PetState newState, const char* reason);
 
     void update(float deltaTime);
 
