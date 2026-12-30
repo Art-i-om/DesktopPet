@@ -21,7 +21,12 @@ glm::vec3 Raycast::screenToWorldPoint(Camera& camera, Window& window, glm::vec2 
         view, projection, viewport
     );
 
-    glm::vec3 direction = camera.Front;
+    glm::vec3 farPoint = glm::unProject(
+        glm::vec3(x, y, 1.0f),
+        view, projection, viewport
+    );
+
+    glm::vec3 direction = glm::normalize(farPoint - nearPoint);
 
     float t = -nearPoint.y / direction.y;
 

@@ -8,6 +8,7 @@
 #include "../pet/Pet.h"
 #include "../input/Input.h"
 #include "../core/Window.h"
+#include "../graphics/Renderer.h"
 
 class Application {
 public:
@@ -16,13 +17,13 @@ public:
     void run();
 
 private:
-    std::unique_ptr<Window> window;
-    std::unique_ptr<Pet> pet;
-    std::unique_ptr<Input> input;
-    std::unique_ptr<Camera> camera;
+    Renderer renderer;
+    Pet pet;
+    Window window;
+    Input input;
+    Camera camera;
 
     float deltaTime = 0.0f;
-    float lastFrame = 0.0f;
 
     void initialization();
 

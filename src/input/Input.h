@@ -1,6 +1,7 @@
 #pragma once
 
 #include <unordered_map>
+#include <array>
 #include <glm/glm.hpp>
 #include "../core/Window.h"
 
@@ -9,7 +10,6 @@ public:
     Input(Window* window);
 
     void update();
-    void processInput();
 
     bool isKeyPressed(int key) const;
     bool isKeyReleased(int key) const;
@@ -24,11 +24,11 @@ public:
 private:
     Window* window;
 
-    std::unordered_map<int, bool> keyCurrent;
-    std::unordered_map<int, bool> keyPrevious;
+    std::array<bool, GLFW_KEY_LAST + 1> keyCurrent{};
+    std::array<bool, GLFW_KEY_LAST + 1> keyPrevious{};
 
-    std::unordered_map<int, bool> mouseCurrent;
-    std::unordered_map<int, bool> mousePrevious;
+    std::array<bool, GLFW_MOUSE_BUTTON_LAST + 1> mouseCurrent{};
+    std::array<bool, GLFW_MOUSE_BUTTON_LAST + 1> mousePrevious{};
 
     glm::vec2 mousePos;
     glm::vec2 mousePrevPos;

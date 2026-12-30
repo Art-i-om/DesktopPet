@@ -29,66 +29,37 @@ void Input::update() {
     mousePrevious = mouseCurrent;
     mousePrevPos = mousePos;
 
-    scrollDelta = scrollDeltaNext;
-    scrollDeltaNext = 0.0f;
-}
+    scrollDelta = 0.0f;
 
-void Input::processInput() {
     glfwPollEvents();
 
     double xpos, ypos;
     glfwGetCursorPos(window->getWindow(), &xpos, &ypos);
-    mousePos = glm::vec2(static_cast<float>(xpos), static_cast<float>(ypos));
+    mousePos = glm::vec2(xpos, ypos);
 }
 
 bool Input::isKeyPressed(int key) const {
-    auto cur = keyCurrent.find(key);
-    auto prev = keyPrevious.find(key);
-
-    bool curDown = cur != keyCurrent.end() && cur->second;
-    bool prevDown = prev != keyPrevious.end() && prev->second;
-
-    return curDown && !prevDown;
+    return keyCurrent[key] && !keyPrevious[key];
 }
 
 bool Input::isKeyHeld(int key) const {
-    auto it = keyCurrent.find(key);
-    return it != keyCurrent.end() && it->second;
+    return keyCurrent[key];
 }
 
 bool Input::isKeyReleased(int key) const {
-    auto cur = keyCurrent.find(key);
-    auto prev = keyPrevious.find(key);
-
-    bool curDown = cur != keyCurrent.end() && cur->second;
-    bool prevDown = prev != keyPrevious.end() && prev->second;
-
-    return !curDown && prevDown;
+    return !keyCurrent[key] && keyPrevious[key];
 }
 
 bool Input::isMousePressed(int key) const {
-    auto cur = mouseCurrent.find(key);
-    auto prev = mousePrevious.find(key);
-
-    bool curDown = cur != mouseCurrent.end() && cur->second;
-    bool prevDown = prev != mousePrevious.end() && prev->second;
-
-    return curDown && !prevDown;
+    return mouseCurrent[key] && !mousePrevious[key];
 }
 
 bool Input::isMouseHeld(int key) const {
-    auto it = mouseCurrent.find(key);
-    return it != mousePrevious.end() && it->second;
+    return mouseCurrent[key];
 }
 
 bool Input::isMouseReleased(int key) const {
-    auto cur = mouseCurrent.find(key);
-    auto prev = mousePrevious.find(key);
-
-    bool curDown = cur != mouseCurrent.end() && cur->second;
-    bool prevDown = prev != mousePrevious.end() && prev->second;
-
-    return !curDown && prevDown;
+    return !mouseCurrent[key] && mousePrevious[key];
 }
 
 glm::vec2 Input::getMousePosition() const {

@@ -13,12 +13,27 @@ Window::Window(int width, int height)
     window = glfwCreateWindow(width, height, "Desktop Pet", nullptr, nullptr);
 
     if (window == nullptr) {
-        std::cout << "Failed to create GLFW window" << std::endl;
         glfwTerminate();
-        return;
+        throw std::runtime_error(
+            "Failed to create GLFW window"
+        );
     }
     glfwMakeContextCurrent(window);
     glfwSetFramebufferSizeCallback(window, framebufferSizeCallback);
+
+    if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress))) {
+        glfwTerminate();
+        throw std::runtime_error(
+            "Failed to init GLAD"
+        );
+    }
+
+    glEnable(GL_DEPTH_TEST);
+}
+
+Window::~Window() {
+    glfwDestroyWindow(window);
+    glfwTerminate();
 }
 
 int Window::getWidth() const {
@@ -42,5 +57,11 @@ GLFWwindow *Window::getWindow() const {
 }
 
 float Window::getWindowAspect() const {
-    return static_cast<float>(width) / height;
+    int w, h;
+
+    glfwGetFramebufferSize(window, &w, &h);
+
+    if (w <= 0 || h <= 0) return 1.0f;
+
+    return static_cast<float>(w) / static_cast<float>(h);
 }
