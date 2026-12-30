@@ -23,7 +23,7 @@ void Renderer::render(const Pet &pet, Camera &camera, float aspectRatio) {
     auto modelMat = glm::mat4(1.0f);
     modelMat = glm::translate(modelMat, pet.getPosition());
     modelMat = glm::rotate(modelMat, pet.getAngleRadians(), glm::vec3(0.0f, 1.0f, 0.0f));
-    modelMat = glm::scale(modelMat, glm::vec3(0.3f));
+    modelMat = glm::scale(modelMat, glm::vec3(Config::Rendering::PET_SCALE));
     petShader.setMat4("model", modelMat);
 
     petModel.Draw(petShader);

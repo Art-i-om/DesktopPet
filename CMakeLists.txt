@@ -25,6 +25,10 @@ add_executable(DesktopPet
         src/math/Raycast.h
         src/core/Window.cpp
         src/core/Window.h
+        src/pet/PetState.h
+        src/pet/BehaviourSystem.cpp
+        src/pet/BehaviourSystem.h
+        src/core/Config.h
 
 )
 

@@ -1,5 +1,7 @@
 #include "Pet.h"
 #include <camera.h>
+
+#include "../core/Config.h"
 #include "../core/Window.h"
 
 void Pet::update(float deltaTime) {
@@ -19,9 +21,7 @@ bool Pet::lookingAtTarget() {
 
     glm::vec3 direction = glm::normalize(difference);
 
-    const float tolerance = glm::radians(1.0f);
-
-    return glm::dot(direction, front) > std::cos(tolerance);
+    return glm::dot(direction, front) > std::cos(Config::Movement::TARGET_TOLERANCE);
 }
 
 void Pet::moveToTargetPos(float deltaTime) {
@@ -47,7 +47,7 @@ void Pet::rotateToTargetPos(float deltaTime) {
     float targetAngle = std::atan2(difference.x, difference.z);
 
     float angleDifference = std::remainder(
-        targetAngle - angle, tau
+        targetAngle - angle, Config::Constants::TAU
     );
 
     float step = petRotationSpeed * deltaTime;
@@ -66,10 +66,24 @@ void Pet::setTargetPosition(glm::vec3 pos) {
     targetPosition = pos;
 }
 
+void Pet::setState(PetState newState) {
+    this->state = newState;
+
+    std::cout << "Setting state to " << newState << '\n';
+}
+
 float Pet::getAngleRadians() const {
     return angle;
 }
 
 glm::vec3 Pet::getPosition() const {
     return position;
+}
+
+PetState Pet::getState() const {
+    return state;
+}
+
+bool Pet::atTarget() {
+    return position == targetPosition;
 }

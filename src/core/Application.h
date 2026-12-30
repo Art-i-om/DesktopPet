@@ -9,6 +9,7 @@
 #include "../input/Input.h"
 #include "../core/Window.h"
 #include "../graphics/Renderer.h"
+#include "../pet/BehaviourSystem.h"
 
 class Application {
 public:
@@ -22,12 +23,12 @@ private:
     Renderer renderer;
     Pet pet;
     Input input;
+    BehaviourSystem behaviourSystem;
 
     float deltaTime = 0.0f;
 
     void initialization();
 
-    void processEvents();
     void update();
     void render();
 };

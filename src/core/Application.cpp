@@ -17,10 +17,6 @@ Application::Application(int windowWidth, int windowHeight)
 void Application::initialization() {
 }
 
-void Application::processEvents() {
-
-}
-
 void Application::update() {
     input.update();
 
@@ -30,6 +26,7 @@ void Application::update() {
         pet.setTargetPosition(clickPos);
     }
 
+    behaviourSystem.update(pet, deltaTime);
     pet.update(deltaTime);
 }
 
@@ -52,7 +49,6 @@ void Application::run() {
         deltaTime = static_cast<float>(currentFrame - lastFrame);
         lastFrame = currentFrame;
 
-        processEvents();
         update();
         render();
     }
