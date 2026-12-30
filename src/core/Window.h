@@ -10,6 +10,7 @@ public:
     [[nodiscard]] int getHeight() const;
 
     GLFWwindow* getWindow() const;
+    float getWindowAspect() const;
 
     bool shouldClose();
 

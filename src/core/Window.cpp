@@ -40,3 +40,7 @@ void Window::framebufferSizeCallback(GLFWwindow* window, int width, int height) 
 GLFWwindow *Window::getWindow() const {
     return window;
 }
+
+float Window::getWindowAspect() const {
+    return static_cast<float>(width) / height;
+}

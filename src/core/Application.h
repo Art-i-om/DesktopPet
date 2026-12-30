@@ -3,6 +3,8 @@
 
 #include "GLFW/glfw3.h"
 #include <glad/glad.h>
+
+#include "camera.h"
 #include "../pet/Pet.h"
 #include "../input/Input.h"
 #include "../core/Window.h"
@@ -16,7 +18,8 @@ public:
 private:
     std::unique_ptr<Window> window;
     std::unique_ptr<Pet> pet;
-    Input input;
+    std::unique_ptr<Input> input;
+    std::unique_ptr<Camera> camera;
 
     float deltaTime = 0.0f;
     float lastFrame = 0.0f;

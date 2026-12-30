@@ -2,7 +2,15 @@
 #include <iostream>
 
 Application::Application(int windowWidth, int windowHeight)
-    : window(std::make_unique<Window>(windowWidth, windowHeight)), input(window.get())
+    : window(std::make_unique<Window>(windowWidth, windowHeight)),
+    input(std::make_unique<Input>(window.get())),
+    camera(std::make_unique<Camera>(
+    glm::vec3(5.0f, 5.0f, 5.0f),
+    glm::vec3(0.0f, 1.0f, 0.0f),
+    -135.0f,
+    -35.264f
+    )),
+    pet()
 {
     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress))) {
         std::cout << "Failed to initialize GLAD" << std::endl;
@@ -17,19 +25,19 @@ void Application::initialization() {
 }
 
 void Application::processEvents() {
-    input.update();
-    input.processInput();
+    input->update();
+    input->processInput();
 }
 
 void Application::update() {
-    if (input.isKeyPressed(GLFW_KEY_W)) {
-        std::cout << "W pressed\n";
-    }
+    pet->update(deltaTime);
 }
 
 void Application::render() {
     glClearColor(0.15f, 0.15f, 0.2f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // pet->render(*window, *camera);
 
     glfwSwapBuffers(window->getWindow());
 }
