@@ -1,5 +1,6 @@
 #include "../core/Application.h"
 #include <iostream>
+#include "../math/Raycast.h"
 
 Application::Application(int windowWidth, int windowHeight)
     : window(std::make_unique<Window>(windowWidth, windowHeight)),
@@ -9,8 +10,7 @@ Application::Application(int windowWidth, int windowHeight)
     glm::vec3(0.0f, 1.0f, 0.0f),
     -135.0f,
     -35.264f
-    )),
-    pet()
+    ))
 {
     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress))) {
         std::cout << "Failed to initialize GLAD" << std::endl;
@@ -21,7 +21,7 @@ Application::Application(int windowWidth, int windowHeight)
 }
 
 void Application::initialization() {
-
+    pet = std::make_unique<Pet>();
 }
 
 void Application::processEvents() {
@@ -30,6 +30,12 @@ void Application::processEvents() {
 }
 
 void Application::update() {
+    if (input->isMouseHeld(GLFW_MOUSE_BUTTON_LEFT)) {
+        auto clickPos = Raycast::screenToWorldPoint(*camera, *window, input->getMousePosition());
+
+        pet->setTargetPosition(clickPos);
+    }
+
     pet->update(deltaTime);
 }
 
@@ -37,7 +43,7 @@ void Application::render() {
     glClearColor(0.15f, 0.15f, 0.2f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    // pet->render(*window, *camera);
+    pet->render(*window, *camera);
 
     glfwSwapBuffers(window->getWindow());
 }
