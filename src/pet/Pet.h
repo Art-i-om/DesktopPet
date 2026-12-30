@@ -19,7 +19,7 @@ public:
 private:
     const float tau = 2 * glm::pi<float>();
 
-    float angle = 0.0f;
+    float angle = 0.0f; // angle given in radians
     const float petSpeed = 3.0f;
     const float petRotationSpeed = 2 * tau;
 

@@ -67,7 +67,7 @@ void Pet::setTargetPosition(glm::vec3 pos) {
 }
 
 float Pet::getAngleRadians() const {
-    return glm::radians(angle);
+    return angle;
 }
 
 glm::vec3 Pet::getPosition() const {

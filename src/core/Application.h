@@ -17,11 +17,11 @@ public:
     void run();
 
 private:
+    Window window;
+    Camera camera;
     Renderer renderer;
     Pet pet;
-    Window window;
     Input input;
-    Camera camera;
 
     float deltaTime = 0.0f;
 
