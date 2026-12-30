@@ -17,20 +17,12 @@ void Application::initialization() {
 }
 
 void Application::processEvents() {
-    input.update();
-    input.processInput();
 }
 
 void Application::update() {
-    if (input.isKeyPressed(GLFW_KEY_W)) {
-        std::cout << "W pressed\n";
-    }
 }
 
 void Application::render() {
-    glClearColor(0.15f, 0.15f, 0.2f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
     glfwSwapBuffers(window->getWindow());
 }
 
