@@ -1,10 +1,12 @@
-#include <glad/glad.h>
+// #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <camera.h>
 #include <shader.h>
 #include <model.h>
 
 #include <iostream>
+
+#include "core/Application.h"
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow* window);
@@ -45,80 +47,88 @@ auto cubePosition = glm::vec3(0.0f);
 auto targetPosition = cubePosition;
 
 int main() {
-    glfwInit();
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    int windowWidth = 1200;
+    int windowHeight = 1000;
 
-    GLFWwindow* window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "Desktop Pet", nullptr, nullptr);
-
-    if (window == nullptr) {
-        std::cout << "Failed to create GLFW window" << std::endl;
-        glfwTerminate();
-        return -1;
-    }
-    glfwMakeContextCurrent(window);
-    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
-    glfwSetMouseButtonCallback(window, mouse_button_callback);
-
-    if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress))) {
-        std::cout << "Failed to initialize GLAD" << std::endl;
-        return -1;
-    }
-
-    glEnable(GL_DEPTH_TEST);
-
-    Shader shader("../shaders/petShader.vert", "../shaders/petShader.frag");
-
-    Model cube(CUBE, modelColor);
-
-    while (!glfwWindowShouldClose(window)) {
-        float currentFrame = static_cast<float>(glfwGetTime());
-        deltaTime = currentFrame - lastFrame;
-        lastFrame = currentFrame;
-
-        processInput(window);
-
-        if (!lookingAtTarget()) {
-            rotateToTargetPos();
-        }
-        else {
-            moveToTargetPos();
-        }
-
-        glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-        shader.use();
-
-        shader.setVec3("viewDirection", camera.Front);
-        shader.setFloat("material.shininess", 32);
-        shader.setVec3("dirLight.direction", glm::vec3(-1.0f, -2.0f, -5.0f));
-        shader.setVec3("dirLight.ambient", glm::vec3(0.3f));
-        shader.setVec3("dirLight.diffuse", glm::vec3(0.7f, 0.7f, 0.7f));
-        shader.setVec3("dirLight.specular", glm::vec3(0.2f));
-
-        glm::mat4 projection = getProjection(window);
-        glm::mat4 view = camera.GetViewMatrix();
-        shader.setMat4("projection", projection);
-        shader.setMat4("view", view);
-
-        auto model = glm::mat4(1.0f);
-        model = glm::translate(model, cubePosition);
-        model = glm::rotate(model, angle, glm::vec3(0.0f, 1.0f, 0.0f));
-        model = glm::scale(model, glm::vec3(0.3f));
-        shader.setMat4("model", model);
-        cube.Draw(shader);
-
-        glfwSwapBuffers(window);
-        glfwPollEvents();
-    }
-
-    glfwDestroyWindow(window);
-    glfwTerminate();
-
-    return 0;
+    Application app(windowWidth, windowHeight);
+    app.run();
 }
+
+// int main() {
+//     glfwInit();
+//     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+//     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+//     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+//
+//     GLFWwindow* window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "Desktop Pet", nullptr, nullptr);
+//
+//     if (window == nullptr) {
+//         std::cout << "Failed to create GLFW window" << std::endl;
+//         glfwTerminate();
+//         return -1;
+//     }
+//     glfwMakeContextCurrent(window);
+//     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+//     glfwSetMouseButtonCallback(window, mouse_button_callback);
+//
+//     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress))) {
+//         std::cout << "Failed to initialize GLAD" << std::endl;
+//         return -1;
+//     }
+//
+//     glEnable(GL_DEPTH_TEST);
+//
+//     Shader shader("../shaders/petShader.vert", "../shaders/petShader.frag");
+//
+//     Model cube(CUBE, modelColor);
+//
+//     while (!glfwWindowShouldClose(window)) {
+//         float currentFrame = static_cast<float>(glfwGetTime());
+//         deltaTime = currentFrame - lastFrame;
+//         lastFrame = currentFrame;
+//
+//         processInput(window);
+//
+//         if (!lookingAtTarget()) {
+//             rotateToTargetPos();
+//         }
+//         else {
+//             moveToTargetPos();
+//         }
+//
+//         glClearColor(backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a);
+//         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+//
+//         shader.use();
+//
+//         shader.setVec3("viewDirection", camera.Front);
+//         shader.setFloat("material.shininess", 32);
+//         shader.setVec3("dirLight.direction", glm::vec3(-1.0f, -2.0f, -5.0f));
+//         shader.setVec3("dirLight.ambient", glm::vec3(0.3f));
+//         shader.setVec3("dirLight.diffuse", glm::vec3(0.7f, 0.7f, 0.7f));
+//         shader.setVec3("dirLight.specular", glm::vec3(0.2f));
+//
+//         glm::mat4 projection = getProjection(window);
+//         glm::mat4 view = camera.GetViewMatrix();
+//         shader.setMat4("projection", projection);
+//         shader.setMat4("view", view);
+//
+//         auto model = glm::mat4(1.0f);
+//         model = glm::translate(model, cubePosition);
+//         model = glm::rotate(model, angle, glm::vec3(0.0f, 1.0f, 0.0f));
+//         model = glm::scale(model, glm::vec3(0.3f));
+//         shader.setMat4("model", model);
+//         cube.Draw(shader);
+//
+//         glfwSwapBuffers(window);
+//         glfwPollEvents();
+//     }
+//
+//     glfwDestroyWindow(window);
+//     glfwTerminate();
+//
+//     return 0;
+// }
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
