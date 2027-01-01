@@ -5,7 +5,7 @@
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
 #include "../core/Config.h"
-#include <iostream>
+#include <memory>
 
 OpenAIClient::OpenAIClient(std::string apiKey, std::string model)
     : apiKey(std::move(apiKey)), model(std::move(model))
@@ -87,8 +87,10 @@ std::string OpenAIClient::sendMessage(const std::string &message) {
     CURLcode result = curl_easy_perform(curl.get());
 
     if (result != CURLE_OK) {
-        std::cerr << curl_easy_strerror(result) << '\n';
-        return "";
+        throw std::runtime_error(
+            std::string("CURL error: ") +
+            curl_easy_strerror(result)
+        );
     }
 
     long statusCode = 0;

@@ -5,13 +5,14 @@
 #include "ai/OpenAIClient.h"
 
 int main() {
-    const std::string apiKey = std::getenv("OPENAI_API_KEY");
+    const char* apiKey = std::getenv("OPENAI_API_KEY");
 
-    if (apiKey.empty()) {
+    if (!apiKey || !*apiKey) {
         throw std::runtime_error("Failed to get apiKey");
     }
 
-    auto client = OpenAIClient(apiKey, Config::AI::MODEL);
+    std::string apiKeyStr = apiKey;
+    auto client = OpenAIClient(apiKeyStr, Config::AI::MODEL);
 
     std::string result = client.sendMessage("Hello, world!");
 
