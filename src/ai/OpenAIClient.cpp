@@ -21,6 +21,10 @@ std::string OpenAIClient::sendMessage(const std::string &message) {
         decltype(&curl_easy_cleanup)
     >;
 
+    using CurlHeaders = std::unique_ptr<
+        curl_slist,
+        decltype(&curl_slist_free_all)
+    >;
 
     curl_global_init(CURL_GLOBAL_DEFAULT);
 
@@ -47,20 +51,30 @@ std::string OpenAIClient::sendMessage(const std::string &message) {
 
     std::string body = request.dump();
 
-    curl_slist* headers = nullptr;
+    CurlHeaders headers(nullptr, &curl_slist_free_all);
 
-    headers = curl_slist_append(
-        headers, ("Authorization: Bearer " + apiKey).c_str()
-    );
+    auto appendHeader = [](CurlHeaders& headers, const std::string& value) {
+        auto* updated = curl_slist_append(
+            headers.get(), value.c_str()
+        );
 
-    headers = curl_slist_append(
-        headers, "Content-Type: application/json"
-    );
+        if (!updated) {
+            throw std::runtime_error(
+                "Failed to append HTTP header"
+            );
+        }
+
+        headers.release();
+        headers.reset(updated);
+    };
+
+    appendHeader(headers, "Authorization: Bearer " + apiKey);
+    appendHeader(headers, "Content-Type: application/json");
 
     curl_easy_setopt(curl.get(), CURLOPT_URL,
         Config::AI::API_URL);
 
-    curl_easy_setopt(curl.get(), CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(curl.get(), CURLOPT_HTTPHEADER, headers.get());
     curl_easy_setopt(curl.get(), CURLOPT_POST, 1L);
     curl_easy_setopt(curl.get(), CURLOPT_POSTFIELDS, body.c_str());
     curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, Config::AI::REQUEST_TIMEOUT);
@@ -108,8 +122,6 @@ std::string OpenAIClient::sendMessage(const std::string &message) {
         }
     }
 
-    curl_slist_free_all(headers);
-    curl_easy_cleanup(curl.get());
     curl_global_cleanup();
 
     return answer;
