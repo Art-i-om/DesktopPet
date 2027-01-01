@@ -12,6 +12,34 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glkit)
 
+FetchContent_Declare(
+        nlohmann_json
+        GIT_REPOSITORY https://github.com/nlohmann/json.git
+        GIT_TAG v3.12.0
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
+set(BUILD_CURL_EXE OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+
+set(CURL_USE_SCHANNEL ON CACHE BOOL "" FORCE)
+set(CURL_USE_OPENSSL OFF CACHE BOOL "" FORCE)
+
+set(CURL_USE_LIBPSL OFF CACHE BOOL "" FORCE)
+set(CURL_USE_LIBIDN2 OFF CACHE BOOL "" FORCE)
+set(CURL_ZLIB OFF CACHE STRING "" FORCE)
+set(CURL_BROTLI OFF CACHE STRING "" FORCE)
+set(CURL_ZSTD OFF CACHE STRING "" FORCE)
+set(USE_NGHTTP2 OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+        curl
+        GIT_REPOSITORY https://github.com/curl/curl.git
+        GIT_TAG curl-8_17_0
+)
+FetchContent_MakeAvailable(curl)
+
 add_executable(DesktopPet
         src/main.cpp
         src/core/Application.cpp
@@ -29,8 +57,14 @@ add_executable(DesktopPet
         src/pet/BehaviourSystem.cpp
         src/pet/BehaviourSystem.h
         src/core/Config.h
+        src/ai/OpenAIClient.cpp
+        src/ai/OpenAIClient.h
 
 )
 
-target_link_libraries(DesktopPet PRIVATE glkit)
+target_link_libraries(DesktopPet PRIVATE
+        glkit
+        CURL::libcurl
+        nlohmann_json::nlohmann_json)
+
 target_compile_definitions(DesktopPet PRIVATE GLFW_INCLUDE_NONE)

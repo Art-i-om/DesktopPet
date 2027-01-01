@@ -28,4 +28,15 @@ namespace Config {
 
         inline constexpr bool LOG_STATE_TRANSITIONS = ENABLED && true;
     }
+
+    namespace AI {
+        inline constexpr char API_URL[] = "https://api.openai.com/v1/responses";
+        inline constexpr char MODELS_URL[] = "https://api.openai.com/v1/models";
+
+        inline constexpr char MODEL[] = "gpt-6-luna";
+        inline constexpr char REASONING_EFFORT[] = "none";
+
+        inline constexpr int MAX_OUTPUT_TOKENS = 512;
+        inline constexpr int REQUEST_TIMEOUT = 30;
+    }
 }
