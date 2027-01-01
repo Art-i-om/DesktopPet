@@ -7,7 +7,6 @@ public:
     explicit OpenAIClient(std::string apiKey, std::string model);
 
     std::string sendMessage(const std::string& message);
-    void showMessage();
 
 private:
     std::string apiKey;

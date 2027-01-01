@@ -7,18 +7,28 @@
 #include "../core/Config.h"
 #include <iostream>
 
-
 OpenAIClient::OpenAIClient(std::string apiKey, std::string model)
     : apiKey(std::move(apiKey)), model(std::move(model))
 {
+    if (this->apiKey.empty()) {
+        throw std::invalid_argument("API key is empty");
+    }
 }
 
 std::string OpenAIClient::sendMessage(const std::string &message) {
+    using CurlHandle = std::unique_ptr<
+        CURL,
+        decltype(&curl_easy_cleanup)
+    >;
+
+
     curl_global_init(CURL_GLOBAL_DEFAULT);
 
-    CURL* curl = curl_easy_init();
+    CurlHandle curl(
+        curl_easy_init(),
+        &curl_easy_cleanup);
 
-    if (!curl) {
+    if (!curl.get()) {
         throw std::runtime_error("Failed to initialize CURL");
     }
 
@@ -47,24 +57,39 @@ std::string OpenAIClient::sendMessage(const std::string &message) {
         headers, "Content-Type: application/json"
     );
 
-    curl_easy_setopt(curl, CURLOPT_URL,
+    curl_easy_setopt(curl.get(), CURLOPT_URL,
         Config::AI::API_URL);
 
-    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-    curl_easy_setopt(curl, CURLOPT_POST, 1L);
-    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, body.c_str());
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
+    curl_easy_setopt(curl.get(), CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(curl.get(), CURLOPT_POST, 1L);
+    curl_easy_setopt(curl.get(), CURLOPT_POSTFIELDS, body.c_str());
+    curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, Config::AI::REQUEST_TIMEOUT);
 
     std::string response;
 
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writeCallback);
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+    curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, writeCallback);
+    curl_easy_setopt(curl.get(), CURLOPT_WRITEDATA, &response);
 
-    CURLcode result = curl_easy_perform(curl);
+    CURLcode result = curl_easy_perform(curl.get());
 
     if (result != CURLE_OK) {
         std::cerr << curl_easy_strerror(result) << '\n';
         return "";
+    }
+
+    long statusCode = 0;
+    curl_easy_getinfo(
+        curl.get(),
+        CURLINFO_RESPONSE_CODE,
+        &statusCode
+    );
+
+    if (statusCode < 200 || statusCode >= 300) {
+        throw std::runtime_error(
+            "OpenAI API error: HTTP " +
+            std::to_string(statusCode) +
+            "\n" + response
+        );
     }
 
     auto json = nlohmann::json::parse(response);
@@ -84,8 +109,10 @@ std::string OpenAIClient::sendMessage(const std::string &message) {
     }
 
     curl_slist_free_all(headers);
-    curl_easy_cleanup(curl);
+    curl_easy_cleanup(curl.get());
     curl_global_cleanup();
+
+    return answer;
 }
 
 size_t OpenAIClient::writeCallback(char *data, size_t size, size_t nmemb, void *userdata) {
